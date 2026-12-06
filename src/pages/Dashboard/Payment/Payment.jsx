@@ -9,6 +9,7 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import { DashboardSkeleton } from "@/components/ui/dashboard-skeletons";
 import { Button } from "@/components/ui/button";
+import Swal from "sweetalert2";
 import useAxiosSecure from "../../../hooks/useAxiosSecure";
 
 function Payment() {
@@ -51,6 +52,13 @@ function Payment() {
       }
     } catch (error) {
       console.error(error.response?.data || error.message);
+      Swal.fire({
+        icon: "error",
+        title: "Payment could not start",
+        text:
+          error.response?.data?.message ||
+          "Something went wrong. Please try again.",
+      });
     }
   };
 

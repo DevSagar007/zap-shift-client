@@ -95,7 +95,17 @@ function AuthProvider({ children }) {
 
   // auth state observer
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+      // The CSRF token lives only in memory, so a full page load (for example
+      // coming back from Stripe) loses it. Get a fresh one before any page
+      // makes a POST/PATCH, or the server answers 403 and logs the user out.
+      if (currentUser) {
+        try {
+          await syncServerSession(currentUser);
+        } catch (error) {
+          console.error(error);
+        }
+      }
       setUser(currentUser);
       setLoading(false);
     });
